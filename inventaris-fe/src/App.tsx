@@ -35,6 +35,9 @@ function Inventory({ email, onLogout }: { email: string | null; onLogout: () => 
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiAnswer, setAiAnswer] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function loadCategories() {
@@ -109,6 +112,22 @@ function Inventory({ email, onLogout }: { email: string | null; onLogout: () => 
     }
   }
 
+  async function handleAskAi(e: FormEvent) {
+    e.preventDefault();
+    if (!aiPrompt.trim() || aiLoading) return;
+    setAiLoading(true);
+    setAiAnswer("");
+    setError("");
+    try {
+      const result = await api.askAi(aiPrompt.trim());
+      setAiAnswer(result.answer);
+    } catch (err) {
+      setError(toMessage(err));
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
   async function handleAddCategory(e: FormEvent) {
     e.preventDefault();
     if (!newCategory.trim()) return;
@@ -147,6 +166,24 @@ function Inventory({ email, onLogout }: { email: string | null; onLogout: () => 
           <button onClick={() => setError("")}>×</button>
         </div>
       )}
+
+      <section className="card ai-card">
+        <h2>Tanya AI</h2>
+        <p className="muted">Tanyakan sesuatu tentang inventaris atau minta bantuan analisis.</p>
+        <form className="row" onSubmit={handleAskAi}>
+          <input
+            className="ai-input"
+            placeholder="Contoh: produk apa yang stoknya menipis?"
+            value={aiPrompt}
+            onChange={(e) => setAiPrompt(e.target.value)}
+            maxLength={4000}
+          />
+          <button type="submit" disabled={aiLoading || !aiPrompt.trim()}>
+            {aiLoading ? "Memproses..." : "Tanya"}
+          </button>
+        </form>
+        {aiAnswer && <div className="ai-answer">{aiAnswer}</div>}
+      </section>
 
       <section className="card">
         <h2>Kategori</h2>

@@ -4,6 +4,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { AiModule } from './ai/ai.module.js';
 import { validateEnv } from './config/validate-env.js';
 
 @Module({
@@ -13,6 +14,7 @@ import { validateEnv } from './config/validate-env.js';
     CategoriesModule,
     ProductsModule,
     AuthModule,
+    AiModule,
   ],
 })
 export class AppModule {}
